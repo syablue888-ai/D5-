@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第五人格隨機助手 Pro</title>
+    
+    <!-- PWA 配置 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="第五隨機">
+    <link rel="apple-touch-icon" href="https://via.placeholder.com/192/4a90e2/ffffff?text=IDV">
+
+    <style>
+        :root {
+            --primary-dark: #2c3e50;
+            --survivor-blue: #3498db;
+            --hunter-red: #e74c3c;
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: env(safe-area-inset-top) 15px 20px 15px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .section {
+            background: var(--card-bg);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: #bbb;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h2::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--survivor-blue);
+            border-radius: 2px;
+        }
+
+        /* 輸入框 */
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 10px;
+            color: #fff;
+            padding: 12px;
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        /* 按鈕設計 */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .btn-blue { background: linear-gradient(135deg, #3498db, #2980b9); color: white; }
+        .btn-red { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .btn-gray { background: linear-gradient(135deg, #555, #333); color: white; }
+
+        /* 結果顯示區域 */
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .single-res {
+            background: #383838;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .res-label { font-size: 0.8rem; color: #aaa; margin-bottom: 5px; }
+        .res-value { font-size: 1.2rem; font-weight: bold; }
+
+        .multi-res-item {
+            display: flex;
+            justify-content: space-between;
+            background: #3d3d3d;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 8px;
+            border-left: 4px solid var(--survivor-blue);
+        }
+
+        /* 安裝提示 */
+        #install-hint {
+            font-size: 0.8rem;
+            text-align: center;
+            color: #888;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>第五人格助手</h1>
+
+    <!-- 區塊：單人抽取 -->
+    <div class="section">
+        <h2>單人隨機角色</h2>
+        <div class="result-grid">
+            <div onclick="draw('survivor')" class="single-res">
+                <div class="res-label">點擊抽取</div>
+                <div class="btn-blue" style="padding:5px; border-radius:5px; font-size:0.8rem; margin-bottom:8px">求生者</div>
+                <div id="res-s" class="res-value" style="color:var(--survivor-blue)">?</div>
+            </div>
+            <div onclick="draw('hunter')" class="single-res">
+                <div class="res-label">點擊抽取</div>
+                <div class="btn-red" style="padding:5px; border-radius:5px; font-size:0.8rem; margin-bottom:8px">監管者</div>
+                <div id="res-h" class="res-value" style="color:var(--hunter-red)">?</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 區塊：多人求生者指派 -->
+    <div class="section">
+        <h2 style="--color:var(--survivor-blue)">多人角色分配</h2>
+        <textarea id="names" placeholder="輸入名字（每行一位玩家）..."></textarea>
+        <button class="btn btn-blue" onclick="assign()">開始全隨機分配</button>
+        <div id="multi-list"></div>
+    </div>
+
+    <div id="install-hint">
+        iOS: 點擊瀏覽器底部的 <img src="https://img.icons8.com/ios/20/ffffff/share.png" width="15"> 選擇「加入主畫面」<br>
+        Android: 點擊選單選擇「安裝應用程式」
+    </div>
+</div>
+
+<script>
+    // 角色名單同步至 2025 最新
+    const survivors = [
+        "幸運兒", "醫生", "律師", "慈善家", "園丁", "魔術師", "冒險家", "傭兵", "空軍", 
+        "祭司", "機械師", "前鋒", "盲女", "調香師", "牛仔", "舞女", "先知", "入殮師", 
+        "勘探員", "咒術師", "野人", "雜技演員", "大副", "調酒師", "郵差", "守墓人", 
+        "「囚徒」", "昆蟲學者", "畫家", "擊球手", "玩具商", "病患", "「心理學家」", 
+        "小說家", "「小女孩」", "哭泣小丑", "教授", "古董商", "作曲家", "記者", 
+        "飛行家", "啦啦隊", "木偶師", "火災調查員", "法羅女子", "騎士", "氣象學家", 
+        "提燈人", "鬥牛士", "逃生家"
+    ];
+
+    const hunters = [
+        "廠長", "傑克", "小丑", "鹿頭", "蜘蛛", "紅蝶", "黃衣之主", "宿傘之魂", 
+        "攝影師", "建築師", "夢之女巫", "愛哭鬼", "孽蜥", "紅夫人", "邦邦", 
+        "「使徒」", "小提琴家", "雕刻家", "「博士」", "破輪", "漁女", "噩夢", 
+        "記錄員", "隱士", "守夜人", "歌劇演員", "「愚人金」", "「時空」", 
+        "山羊人", "牙醫"
+    ];
+
+    function draw(type) {
+        const list = type === 'survivor' ? survivors : hunters;
+        const target = type === 'survivor' ? 'res-s' : 'res-h';
+        const rand = list[Math.floor(Math.random() * list.length)];
+        document.getElementById(target).innerText = rand;
+        
+        // 震動回饋 (僅限 Android 支援)
+        if (navigator.vibrate) navigator.vibrate(50);
+    }
+
+    function assign() {
+        const input = document.getElementById('names').value;
+        const names = input.split('\n').map(n => n.trim()).filter(n => n !== "");
+        if (names.length === 0) return alert("請輸入名字");
+
+        const shuffled = [...survivors].sort(() => Math.random() - 0.5);
+        const listContainer = document.getElementById('multi-list');
+        listContainer.innerHTML = "";
+
+        names.forEach((name, i) => {
+            if (i < shuffled.length) {
+                const div = document.createElement('div');
+                div.className = 'multi-res-item';
+                div.innerHTML = `<span>${name}</span> <span style="color:#fff; font-weight:bold">${shuffled[i]}</span>`;
+                listContainer.appendChild(div);
+            }
+        });
+        if (navigator.vibrate) navigator.vibrate(100);
+    }
+</script>
+
+</body>
+</html>
